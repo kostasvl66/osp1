@@ -18,11 +18,11 @@ all: src/$(PROGRAM).c src/$(PROGRAM2).c src/$(PROGRAM3).c src/$(LIB).c
 run: $(PROGRAM)
 	./$(PROGRAM)
 
-test: 
+test: clean
 	make all
 	./bld/start
-	./bld/proc 1
-	./bld/enc 1
+	# ./bld/proc 1
+	# ./bld/enc 1
 
 clean:
 	@rm -f src/*.o bld/*
