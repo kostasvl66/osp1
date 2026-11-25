@@ -14,18 +14,20 @@
 // TODO: Implement Reader/Writer thread functinality, with RW-lock
 // Implement semaphores for mapping P1's writer to P2's reader, and the opposite
 
+int program_instance;
+
 void *write_routine(void *arg) {
     printf("Entering writer\n");
     Message tosend = (Message)arg;
 
-    char txt[256] = "Writer writes from p1 to enc1 writingly";
+    char txt[256] = "Initial writer text value";
     while (strcmp(txt, "term")) {
         printf("Give string:\t");
         scanf("%s", txt);
         msg_Send(txt, &tosend->in_text);
     }
 
-    printf("Writer: Terminating\n");
+    printf("P%d Writer: Terminating\n", program_instance);
 
     return NULL;
 }
@@ -33,7 +35,14 @@ void *write_routine(void *arg) {
 void *read_routine(void *arg) {
 
     Message sent = (Message)arg;
-    printf("Reader: Terminating\n");
+
+    char txt[256] = "Initial reader text value";
+    while (strcmp(txt, "term")) {
+        msg_Recv(txt, &sent->out_text);
+        printf("P%d received from ENC%d: %s\n", program_instance, program_instance, txt);
+    }
+
+    printf("P%d Reader: Terminating\n", program_instance);
 
     return NULL;
 }
@@ -46,7 +55,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    int program_instance = atoi(argv[1]);
+    program_instance = atoi(argv[1]);
 
     pthread_t thread_handle[2];
     int x = 0;
