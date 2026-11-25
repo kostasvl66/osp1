@@ -19,6 +19,7 @@
 
 typedef struct text_buffer {
     char buf[256];
+    pthread_mutex_t mtx;
     sem_t buf_empt;
     sem_t buf_full;
 } *Text;
