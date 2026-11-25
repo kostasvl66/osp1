@@ -50,6 +50,8 @@ int main(void) {
     pthread_join(thread_handle[0], NULL);
     // pthread_join(thread_handle[1], NULL); // TODO: remove comment for both ENC instances to run
 
+    // Clearing memory
+    msg_Destroy(p1mesg, SHM_PENC1);
     printf("Start terminates\n");
 
     return 0;

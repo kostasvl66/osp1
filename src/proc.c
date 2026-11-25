@@ -62,5 +62,8 @@ int main(int argc, char *argv[]) {
     pthread_join(thread_handle[1], NULL);
     pthread_join(thread_handle[0], NULL);
 
+    // Clearing used memory
+    munmap(p1mesg, sizeof(struct message));
+
     return 0;
 }
