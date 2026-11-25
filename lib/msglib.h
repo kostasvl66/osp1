@@ -26,13 +26,7 @@ typedef struct text_buffer {
 typedef struct message {
     char text[256]; // HACK: Needs to be removed later, kept only for debugging
     struct text_buffer in_text;
-    char in[256];  // HACK: remove
-    sem_t in_empt; // HACK: remove
-    sem_t in_full; // HACK: remove
     struct text_buffer out_text;
-    char out[256];  // HACK: remove
-    sem_t out_empt; // HACK: remove
-    sem_t out_full; // HACK: remove
     int id;
 } *Message;
 
