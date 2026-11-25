@@ -17,13 +17,6 @@
 void *write_routine(void *arg) {
     printf("Entering writer\n");
     Message tosend = (Message)arg;
-    // int i = 0;
-    // char *st;
-    // while (strcmp(tosend->text, "TERM") && (i < 5)) {
-    //     scanf("%s", st);
-    //     printf("Writer: Wrote: %s\n", st);
-    //     // i++;
-    // }
 
     char txt[256] = "Writer writes from p1 to enc1 writingly";
     while (strcmp(txt, "term")) {
@@ -40,11 +33,6 @@ void *write_routine(void *arg) {
 void *read_routine(void *arg) {
 
     Message sent = (Message)arg;
-    // int i = 0;
-    // while (strcmp(sent->text, "TERM") && (i < 5)) {
-    //     printf("Reader: Message text is: %s with id: %d\n", sent->text, sent->id);
-    //     // i++;
-    // }
     printf("Reader: Terminating\n");
 
     return NULL;
@@ -64,7 +52,6 @@ int main(int argc, char *argv[]) {
     int x = 0;
 
     // Initializing shared memory
-
     Message p1mesg = msg_Open(SHM_PENC1);
 
     // Start reader/writer threads
@@ -75,7 +62,5 @@ int main(int argc, char *argv[]) {
     pthread_join(thread_handle[1], NULL);
     pthread_join(thread_handle[0], NULL);
 
-    // munmap(msg, sizeof(*msg));
-    // shm_unlink(SHM_FD);
     return 0;
 }
