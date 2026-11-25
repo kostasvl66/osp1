@@ -25,7 +25,12 @@ void *write_routine(void *arg) {
     //     // i++;
     // }
 
-    msg_Send("Writer writes from p1 to enc1 writingly", &tosend->in_text);
+    char txt[256] = "Writer writes from p1 to enc1 writingly";
+    while (strcmp(txt, "term")) {
+        printf("Give string:\t");
+        scanf("%s", txt);
+        msg_Send(txt, &tosend->in_text);
+    }
 
     printf("Writer: Terminating\n");
 

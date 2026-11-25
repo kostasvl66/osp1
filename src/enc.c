@@ -13,10 +13,10 @@ int main(int argc, char *argv[]) {
     Message p1mesg = msg_Open(SHM_PENC1);
 
     char txt2[256] = "Initial txt value";
-    while (!strcmp(txt2, "Initial txt value")) {
+    while (strcmp(txt2, "term")) {
         msg_Recv(txt2, &p1mesg->in_text);
+        printf("ENC reading through SHM_PENC1: %s\n", txt2);
     }
-    printf("ENC reading through SHM_PENC1: %s\n", txt2);
 
     // msg_Destroy(mesg, SHM_FD);
     // msg_Destroy(p1mesg, SHM_PENC1);
