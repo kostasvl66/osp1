@@ -4,10 +4,15 @@
 #include <string.h>
 
 Message msg_Init(char shm_fd[]) {
-    int fd = shm_open(shm_fd, O_RDWR, 0666);
+    int fd = shm_open(shm_fd, O_CREAT | O_RDWR, 0666);
     ftruncate(fd, sizeof(struct message));
     Message msg = mmap(NULL, sizeof(*msg), PROT_WRITE | PROT_READ, MAP_SHARED, fd, 0);
     close(fd);
+
+    // "Empty" semaphore initialized as "1", since object contains no text
+    sem_init(&msg->in_text.buf_empt, 1, 1);
+    // "Full" semaphore initialized as "0", since object contains no text
+    sem_init(&msg->in_text.buf_full, 1, 0);
 
     return msg;
 }
@@ -21,17 +26,25 @@ Message msg_Open(char shm_fd[]) {
 }
 
 int msg_Send(char *text, Text buff) {
-    // sem_wait(&buff->buf_empt);
+    printf("Send Waiting on empty buffer\n");
+    sem_wait(&buff->buf_empt);
+
     strcpy(buff->buf, text);
-    // sem_post(&buff->buf_full);
+
+    printf("Send Posting on full buffer\n");
+    sem_post(&buff->buf_full);
 
     return 0;
 }
 
 int msg_Recv(char *text, Text buff) {
-    // sem_wait(&buff->buf_full);
+    printf("Recv Waiting on full buffer\n");
+    sem_wait(&buff->buf_full);
+
     strcpy(text, buff->buf);
-    // sem_post(&buff->buf_empt);
+
+    printf("Recv Posting on empt buffer\n");
+    sem_post(&buff->buf_empt);
 
     return 0;
 }
