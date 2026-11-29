@@ -31,6 +31,12 @@ typedef struct message {
     int id;
 } *Message;
 
+typedef struct routine_args {
+    Message from;
+    Message to;
+    Message handoff;
+} *Arguments;
+
 Message msg_Init(char shm_fd[]);
 
 Message msg_Open(char shm_fd[]);
