@@ -24,7 +24,7 @@ void *write_routine(void *arg) {
     while (strcmp(txt, "term")) {
         printf("Give string:\t");
         scanf("%s", txt);
-        msg_Send(txt, &tosend->in_text);
+        msg_Send(txt, &tosend->out_text);
     }
 
     printf("P%d Writer: Terminating\n", program_instance);
@@ -38,7 +38,7 @@ void *read_routine(void *arg) {
 
     char txt[256] = "Initial reader text value";
     while (strcmp(txt, "term")) {
-        msg_Recv(txt, &sent->out_text);
+        msg_Recv(txt, &sent->in_text);
         printf("P%d received from ENC%d: %s\n", program_instance, program_instance, txt);
     }
 

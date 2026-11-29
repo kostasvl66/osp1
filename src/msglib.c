@@ -42,13 +42,13 @@ Message msg_Open(char shm_fd[]) {
 
 int msg_Send(char *text, Text buff) {
     // Writer waits for buffer to be empty
-    printf("Send Waiting on empty buffer\n");
+    // printf("Send Waiting on empty buffer\n");
     sem_wait(&buff->buf_empt);
 
     strcpy(buff->buf, text);
 
     // Writer notes buffer as full
-    printf("Send Posting on full buffer\n");
+    // printf("Send Posting on full buffer\n");
     sem_post(&buff->buf_full);
 
     return 0;
@@ -56,13 +56,13 @@ int msg_Send(char *text, Text buff) {
 
 int msg_Recv(char *text, Text buff) {
     // Reader waits for buffer to be full
-    printf("Recv Waiting on full buffer\n");
+    // printf("Recv Waiting on full buffer\n");
     sem_wait(&buff->buf_full);
 
     strcpy(text, buff->buf);
 
     // Reader notes buffer as empty
-    printf("Recv Posting on empt buffer\n");
+    // printf("Recv Posting on empt buffer\n");
     sem_post(&buff->buf_empt);
 
     return 0;

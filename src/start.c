@@ -57,17 +57,16 @@ int main(void) {
     int enc_inst[2];
 
     // Starting init threads for ENC1 and ENC2
-    // TODO: change 1 to 2 for both ENC instances to run
-    for (long i = 0; i < 1; i++) {
+    for (long i = 0; i < 2; i++) {
         enc_inst[i] = i + 1;
         pthread_create(&thread_handle[i], NULL, init_enc, (void *)&enc_inst[i]);
     }
-    // pthread_create(&thread_handle[2], NULL, init_chan, NULL);
+    pthread_create(&thread_handle[2], NULL, init_chan, NULL);
 
     // Joining init threads for ENC1/2 and CHAN
     pthread_join(thread_handle[0], NULL);
-    // pthread_join(thread_handle[1], NULL); // TODO: remove comment for both ENC instances to run
-    // pthread_join(thread_handle[2], NULL);
+    pthread_join(thread_handle[1], NULL);
+    pthread_join(thread_handle[2], NULL);
 
     // Clearing memory
     printf("Start clears memory\n");

@@ -33,7 +33,7 @@ void *receiver_routine(void *args) {
     while (strcmp(msg->in_text.buf, "TERM")) {
         // Receive from P1/2 or CHAN, then send to msg
         msg_Recv(tmp, &from->out_text);
-        printf("ENC%d received from P%d: %s\n", inst, inst, tmp);
+        printf("ENC%d received: %s\n", inst, tmp);
         msg_Send(tmp, &msg->in_text);
         printf("ENC%d receiver shared msg with sender\n", inst);
     }
