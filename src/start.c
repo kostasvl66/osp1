@@ -12,11 +12,10 @@
 #define ENCPATH "/home/kostas/Desktop/SCHOOL/OS/p1/bld/enc"
 #define CHANPATH "/home/kostas/Desktop/SCHOOL/OS/p1/bld/chan"
 
-// TODO: Make it so an instance of ./start runs, launching separate instances ./enc 1/2
-// then ./proc 1/2 are run separately, communicating with ./enc 1/2 through hard-coded descriptors
+int p, n;
+
 void *init_enc(void *arg) {
     int *x = (int *)arg;
-    printf("Initializing ENC: %d\n", *x);
     int y;
     char strx[2];
     switch (y = fork()) {
@@ -25,8 +24,8 @@ void *init_enc(void *arg) {
         execl(ENCPATH, ENCPATH, strx, NULL);
     default:
         wait(NULL);
+        printf("ENC%d terminates\n", *x);
     }
-    printf("Shutting down ENC%d\n", *x);
 
     x = NULL;
     return NULL;
@@ -39,13 +38,18 @@ void *init_chan(void *args) {
         execl(CHANPATH, CHANPATH, NULL);
     default:
         wait(NULL);
+        printf("CHAN terminates\n");
     }
-    printf("Shutting down CHAN\n");
 
     return NULL;
 }
 
-int main(void) {
+int main(int argc, char *argv[]) {
+
+    if (argc != 5) {
+        perror("Program must be called as ./start -p <probability value> -n <number of tries>");
+        return 1;
+    }
 
     // Initializing message interfaces
     Message penc1mesg = msg_Init(SHM_PENC1);   // Interface between P1 and ENC1
@@ -53,14 +57,20 @@ int main(void) {
     Message penc2mesg = msg_Init(SHM_PENC2);   // Interface between P2 and ENC2
     Message enc2chmesg = msg_Init(SHM_ENC2CH); // Interface between ENC2 and CHAN
 
+    // Receiving start parameters
+    p = atoi(argv[2]);
+    n = atoi(argv[4]);
+
     pthread_t thread_handle[3];
     int enc_inst[2];
 
-    // Starting init threads for ENC1 and ENC2
+    // Starting init threads for ENC1/2
     for (long i = 0; i < 2; i++) {
         enc_inst[i] = i + 1;
         pthread_create(&thread_handle[i], NULL, init_enc, (void *)&enc_inst[i]);
     }
+
+    // Starting init thread for CHAN
     pthread_create(&thread_handle[2], NULL, init_chan, NULL);
 
     // Joining init threads for ENC1/2 and CHAN
@@ -69,11 +79,11 @@ int main(void) {
     pthread_join(thread_handle[2], NULL);
 
     // Clearing memory
-    printf("Start clears memory\n");
     msg_Destroy(penc1mesg, SHM_PENC1);
     msg_Destroy(enc1chmesg, SHM_ENC1CH);
     msg_Destroy(penc2mesg, SHM_PENC2);
     msg_Destroy(enc2chmesg, SHM_ENC2CH);
+
     printf("Start terminates\n");
 
     return 0;

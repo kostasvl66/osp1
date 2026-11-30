@@ -9,13 +9,10 @@
 #include <unistd.h>
 #include <wait.h>
 
-#define SHM_FD "msg_shm" // HACK: Needs to be removed later, kept only for debugging
 #define SHM_PENC1 "p1enc1_shm"
 #define SHM_PENC2 "p2enc2_shm"
 #define SHM_ENC1CH "enc1ch_shm"
 #define SHM_ENC2CH "enc2ch_shm"
-
-// TODO: Add in/out functionality to struct for more organized IPC
 
 typedef struct text_buffer {
     char buf[256];
@@ -25,7 +22,6 @@ typedef struct text_buffer {
 } *Text;
 
 typedef struct message {
-    char text[256]; // HACK: Needs to be removed later, kept only for debugging
     struct text_buffer in_text;
     struct text_buffer out_text;
     int id;

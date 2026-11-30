@@ -4,7 +4,6 @@
 
 void *send_routine(void *args) {
     Arguments info = (Arguments)args;
-    Message from = info->from;
     Message to = info->to;
     Message msg = info->handoff;
 
@@ -20,7 +19,6 @@ void *send_routine(void *args) {
 void *recv_routine(void *args) {
     Arguments info = (Arguments)args;
     Message from = info->from;
-    Message to = info->to;
     Message msg = info->handoff;
 
     char tmp[256];
@@ -36,7 +34,6 @@ void *recv_routine(void *args) {
 // TODO: 4 threads, 2(r/w) for each pair of ENC(ENC1 -> ENC2 and ENC2 -> ENC1)
 
 int main(void) {
-    printf("Starting CHAN\n");
     pthread_t thread_handle[4];
 
     Message enc1mesg = msg_Open(SHM_ENC1CH);

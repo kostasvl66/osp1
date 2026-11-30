@@ -9,7 +9,6 @@ int inst;
 
 void *sender_routine(void *args) {
     Arguments info = (Arguments)args;
-    Message from = info->from;
     Message to = info->to;
     Message msg = info->handoff;
 
@@ -17,7 +16,6 @@ void *sender_routine(void *args) {
     while (strcmp(tmp, "TERM")) {
         msg_Recv(tmp, &msg->in_text);
         msg_Send(tmp, &to->in_text);
-        printf("ENC%d sender sending to CHAN: %s\n", inst, tmp);
     }
 
     return NULL;
@@ -26,32 +24,27 @@ void *sender_routine(void *args) {
 void *receiver_routine(void *args) {
     Arguments info = (Arguments)args;
     Message from = info->from;
-    Message to = info->to;
     Message msg = info->handoff;
 
     char tmp[256];
     while (strcmp(tmp, "TERM")) {
         // Receive from P1/2 or CHAN, then send to msg
         msg_Recv(tmp, &from->out_text);
-        printf("ENC%d received: %s\n", inst, tmp);
         msg_Send(tmp, &msg->in_text);
-        printf("ENC%d receiver shared msg with sender\n", inst);
     }
 
     return NULL;
 }
 
-// TODO: Set up queues for communication between:
-// CHAN-receiver and P1-sender
-// P1-receiver and CHAN-sender
-
-// TODO: Set up both sides of communication
-
 int main(int argc, char *argv[]) {
+
+    if (argc != 2) {
+        perror("Program instance must be ./enc 1 or ./enc 2");
+        return 1;
+    }
 
     pthread_t thread_handle[4];
     inst = atoi(argv[1]);
-    printf("I am ENC instance: %d\n", inst);
 
     // Initializing shared memory
     Message mesg;
@@ -99,8 +92,6 @@ int main(int argc, char *argv[]) {
     pthread_join(thread_handle[1], NULL);
     pthread_join(thread_handle[2], NULL);
     pthread_join(thread_handle[3], NULL);
-
-    printf("ENC%d terminates\n", inst);
 
     // Clearing memory
     munmap(mesg, sizeof(struct message));

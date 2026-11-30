@@ -1,6 +1,7 @@
 CC = gcc
 CFLAGS = -Wall -O2
 LIB = msglib
+ARGS = -p 5 -n 5
 
 PROGRAM = start
 PROGRAM2 = proc
@@ -18,14 +19,8 @@ all: src/$(PROGRAM).c src/$(PROGRAM2).c src/$(PROGRAM3).c src/$(LIB).c
 	@$(CC) $(CFLAGS) src/$(LIB).o src/$(PROGRAM3).o -o bld/$(PROGRAM3)
 	@$(CC) $(CFLAGS) src/$(LIB).o src/$(PROGRAM4).o -o bld/$(PROGRAM4)
 
-run: $(PROGRAM)
-	./$(PROGRAM)
-
-test: clean
-	make all
-	./bld/start
-	# ./bld/proc 1
-	# ./bld/enc 1
+run: all bld/$(PROGRAM)
+	./bld/$(PROGRAM) $(ARGS)
 
 clean:
 	@rm -f src/*.o bld/*
