@@ -26,7 +26,7 @@ void *write_routine(void *arg) {
     char txt[256] = "Initial writer text value";
     char tmp[256];
     while (strcmp(txt, "TERM")) {
-        printf("Give string:\t");
+        printf("Give string:\n");
         scanf("%s", txt);
         msg_Send(txt, &tosend->out_text);
     }
