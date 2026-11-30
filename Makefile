@@ -1,7 +1,9 @@
 CC = gcc
 CFLAGS = -Wall -O2
 LIB = msglib
-ARGS = -p 5 -n 5
+P = 5
+N = 5
+ARGS = -p $(P) -n $(N)
 
 PROGRAM = start
 PROGRAM2 = proc
