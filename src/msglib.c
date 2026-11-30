@@ -45,7 +45,9 @@ int msg_Send(char *text, Text buff) {
     // printf("Send Waiting on empty buffer\n");
     sem_wait(&buff->buf_empt);
 
+    pthread_mutex_lock(&buff->mtx);
     strcpy(buff->buf, text);
+    pthread_mutex_unlock(&buff->mtx);
 
     // Writer notes buffer as full
     // printf("Send Posting on full buffer\n");
@@ -59,7 +61,9 @@ int msg_Recv(char *text, Text buff) {
     // printf("Recv Waiting on full buffer\n");
     sem_wait(&buff->buf_full);
 
+    pthread_mutex_lock(&buff->mtx);
     strcpy(text, buff->buf);
+    pthread_mutex_unlock(&buff->mtx);
 
     // Reader notes buffer as empty
     // printf("Recv Posting on empt buffer\n");
