@@ -13,12 +13,12 @@
 
 ### msglib.c (και msglib.h):
 
-- Ορίζει στο `msglib.h` τα ονόματα των αντικειμένων shared memory (`SHM_PENC1` -> `"p1enc1_shm"`, `SHM_PENC2` -> `"p2enc2_shm"`, `SHM_ENC1CH` -> `"enc1ch_shm"`, `SHM_ENC2CH` -> `"enc2ch_shm"`) και τις βασικές δομές: `struct text_buffer` / `Text` (με πίνακα χαρακτήρων `buf[256]`, `pthread_mutex_t mtx` και σημαφόρους `sem_t buf_empt`, `buf_full`), `struct message` / `Message` (με πεδία `in_text`, `out_text` και `int id`), καθώς και `struct routine_args` / `Arguments` (με δείκτες `from`, `to`, `handoff`).
-- Στην `msg_Init` δημιουργεί/ανοίγει το shared memory αντικείμενο (`shm_open` με `O_CREAT | O_RDWR` και δικαιώματα `0666`), ορίζει μέγεθος `sizeof(struct message)` (`ftruncate`), χαρτογραφεί τη μνήμη (`mmap` με `PROT_WRITE | PROT_READ` και `MAP_SHARED`), κλείνει τον περιγραφέα αρχείου και αρχικοποιεί τα mutexes (`pthread_mutex_init`) και τους σημαφόρους (`sem_init` με `pshared = 1`, `buf_empt` στο `1` και `buf_full` στο `0`) τόσο για το `in_text` όσο και για το `out_text`.
-- Στην `msg_Open` ανοίγει υφιστάμενο αντικείμενο shared memory (`shm_open` με `O_RDWR`), εκτελεί `mmap` και κλείνει τον περιγραφέα αρχείου, επιστρέφοντας τον δείκτη `Message`.
-- Στην `msg_Send` περιμένει ελεύθερο χώρο μέσω `sem_wait(&buff->buf_empt)`, αντιγράφει το κείμενο στο `buff->buf` (`strcpy`) υπό προστασία `buff->mtx` (`pthread_mutex_lock` / `pthread_mutex_unlock`) και σηματοδοτεί γεμάτο buffer με `sem_post(&buff->buf_full)`.
-- Στην `msg_Recv` περιμένει δεδομένα μέσω `sem_wait(&buff->buf_full)`, διαβάζει το `buff->buf` (`strcpy`) υπό προστασία `buff->mtx` και σηματοδοτεί ελεύθερο buffer με `sem_post(&buff->buf_empt)`.
-- Στην `msg_Destroy` καταστρέφει τους σημαφόρους (`buf_empt`, `buf_full`) και τα mutexes (`mtx`) για `in_text` και `out_text`, αποδεσμεύει τη χαρτογραφημένη μνήμη με `munmap` και διαγράφει το αντικείμενο shared memory με `shm_unlink`.
+- Ορίζει στο `msglib.h` τα ονόματα των αντικειμένων shared memory και τις βασικές δομές: `struct text_buffer` / `Text` , `struct message` / `Message` , καθώς και `struct routine_args` / `Arguments`.
+- Στην `msg_Init` δημιουργεί/ανοίγει το shared memory αντικείμενο, ορίζει μέγεθος `sizeof(struct message)`, δεσμεύει τη μνήμη, κλείνει τον περιγραφέα αρχείου και αρχικοποιεί τα mutexes και τους σημαφόρους τόσο για το `in_text` όσο και για το `out_text`.
+- Στην `msg_Open` ανοίγει υφιστάμενο αντικείμενο shared memory, εκτελεί `mmap` και κλείνει τον περιγραφέα αρχείου, επιστρέφοντας τον δείκτη `Message`.
+- Στην `msg_Send` περιμένει ελεύθερο χώρο μέσω `sem_wait(&buff->buf_empt)`, αντιγράφει το κείμενο στο `buff->buf` υπό προστασία `buff->mtx` και σηματοδοτεί γεμάτο buffer με `sem_post(&buff->buf_full)`.
+- Στην `msg_Recv` περιμένει δεδομένα μέσω `sem_wait(&buff->buf_full)`, διαβάζει το `buff->buf` υπό προστασία `buff->mtx` και σηματοδοτεί ελεύθερο buffer με `sem_post(&buff->buf_empt)`.
+- Στην `msg_Destroy` καταστρέφει τους σημαφόρους και τα mutexes για `in_text` και `out_text`, αποδεσμεύει τη χαρτογραφημένη μνήμη με `munmap` και διαγράφει το αντικείμενο shared memory με `shm_unlink`.
 
 ### start.c:
 
