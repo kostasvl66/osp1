@@ -14,7 +14,7 @@ void *sender_routine(void *args) {
     Message msg = info->handoff;
 
     char tmp[256];
-    while (strcmp(msg->in_text.buf, "TERM")) {
+    while (strcmp(tmp, "TERM")) {
         msg_Recv(tmp, &msg->in_text);
         msg_Send(tmp, &to->in_text);
         printf("ENC%d sender sending to CHAN: %s\n", inst, tmp);
@@ -30,7 +30,7 @@ void *receiver_routine(void *args) {
     Message msg = info->handoff;
 
     char tmp[256];
-    while (strcmp(msg->in_text.buf, "TERM")) {
+    while (strcmp(tmp, "TERM")) {
         // Receive from P1/2 or CHAN, then send to msg
         msg_Recv(tmp, &from->out_text);
         printf("ENC%d received: %s\n", inst, tmp);
@@ -99,6 +99,8 @@ int main(int argc, char *argv[]) {
     pthread_join(thread_handle[1], NULL);
     pthread_join(thread_handle[2], NULL);
     pthread_join(thread_handle[3], NULL);
+
+    printf("ENC%d terminates\n", inst);
 
     // Clearing memory
     munmap(mesg, sizeof(struct message));

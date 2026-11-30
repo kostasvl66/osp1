@@ -9,7 +9,7 @@ void *send_routine(void *args) {
     Message msg = info->handoff;
 
     char tmp[256];
-    while (strcmp(msg->in_text.buf, "TERM")) {
+    while (strcmp(tmp, "TERM")) {
         msg_Recv(tmp, &msg->in_text);
         msg_Send(tmp, &to->out_text);
     }
@@ -24,7 +24,7 @@ void *recv_routine(void *args) {
     Message msg = info->handoff;
 
     char tmp[256];
-    while (strcmp(msg->in_text.buf, "TERM")) {
+    while (strcmp(tmp, "TERM")) {
         // Receive from ENC1/2, then send to msg
         msg_Recv(tmp, &from->in_text);
         msg_Send(tmp, &msg->in_text);
